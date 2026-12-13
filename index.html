@@ -372,11 +372,11 @@ function tUmkreis(){
   const V=[t1,t2,t3].map(t=>[O[0]+R*Math.cos(rad(t)),O[1]+R*Math.sin(rad(t))]);
   const svg=S('svg',{viewBox:'0 0 440 320',class:'board'});const base=S('g',{},svg),live=S('g',{},svg);
   S('polygon',{points:V.map(p=>p.join(',')).join(' '),fill:'#f4f1fb',stroke:'#22223b','stroke-width':3,'stroke-linejoin':'round'},base);V.forEach((p,i)=>T(base,p[0]+(p[0]-O[0])*.15-6,p[1]+(p[1]-O[1])*.15+6,'ABC'[i],{class:'ptl'}));
-  let done=false;const info=H('div',{class:'cap'},'Ziehe den Punkt M.');
-  function draw(P){if(done)return;live.innerHTML='';const ds=V.map(v=>dist(P,v));const ok=Math.max(...ds)-Math.min(...ds)<=6;const col=ok?'#1f9d55':'#d64545';
-    V.forEach((v,i)=>{S('line',{x1:P[0],y1:P[1],x2:v[0],y2:v[1],stroke:col,'stroke-width':2,'stroke-dasharray':'5 4'},live);T(live,(P[0]+v[0])/2+5,(P[1]+v[1])/2-5,(ds[i]/PXCM).toFixed(1),{'font-size':13,'font-weight':700,fill:col});});dot(live,P[0],P[1],'M',col,7);}
+  const TOL=14;let done=false;const info=H('div',{class:'cap'},'Ziehe den Punkt M.');
+  function draw(P){if(done)return;live.innerHTML='';const ds=V.map(v=>dist(P,v));const ok=Math.max(...ds)-Math.min(...ds)<=TOL;const col=ok?'#1f9d55':'#d64545';const avg=(ds[0]+ds[1]+ds[2])/3;
+    V.forEach((v,i)=>{S('line',{x1:P[0],y1:P[1],x2:v[0],y2:v[1],stroke:col,'stroke-width':2,'stroke-dasharray':'5 4'},live);T(live,(P[0]+v[0])/2+5,(P[1]+v[1])/2-5,((ok?avg:ds[i])/PXCM).toFixed(1),{'font-size':13,'font-weight':700,fill:col});});dot(live,P[0],P[1],'M',col,7);}
   function finish(P){done=true;live.innerHTML='';S('circle',{cx:P[0],cy:P[1],r:R,fill:'none',stroke:'#1f9d55','stroke-width':3},live);dot(live,P[0],P[1],'M','#1f9d55',6);info.textContent='Der Umkreis berührt alle drei Ecken!';}
-  dragPoint(svg,draw,P=>{if(done)return;const ds=V.map(v=>dist(P,v));if(Math.max(...ds)-Math.min(...ds)<=6)finish(P);});
+  dragPoint(svg,draw,P=>{if(done)return;const ds=V.map(v=>dist(P,v));if(Math.max(...ds)-Math.min(...ds)<=TOL)finish(O);});
   return {title:'Umkreis eines Dreiecks',help:'Der <b>Umkreis</b> geht durch alle drei Ecken des Dreiecks. Sein Mittelpunkt M ist von A, B und C <b>gleich weit</b> entfernt.<br>Du findest M, wenn du zu den Dreiecksseiten die <b>Mittelsenkrechten</b> konstruierst: Sie schneiden sich alle in einem Punkt – das ist M.<br><b>Hier:</b> Ziehe M mit dem Finger, bis alle drei Linien grün sind. Lass dann los.',
     q:'Finde den Mittelpunkt M des Umkreises.',el:H('div',{},svg,info),
     check(){return done?{ok:true,msg:'M ist der Schnittpunkt der Mittelsenkrechten.'}:{empty:true,msg:'Ziehe M, bis alle drei Abstände gleich sind (grün), und lass los.'};},
