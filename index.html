@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GeoKubo – Geometrie entdecken</title>
-<meta name="claude:search" content="Selbsterklärende Lern-App für Geometrie in der Primarschule mit dem Würfel-Maskottchen Kubo. Kinder üben Koordinaten, Linien, Winkel, Mittelsenkrechte, Würfelnetze, Baupläne und Symmetrie in zufällig erzeugten, interaktiven Aufgaben mit Tipps und Sternen.">
+<meta name="claude:search" content="Selbsterklärende Lern-App für Geometrie in der Primarschule mit dem Würfel-Maskottchen Kubo. Kinder üben Koordinaten, Linien, Winkel, Mittelsenkrechte, Würfelnetze, Baupläne und Symmetrie in zufällig erzeugten, interaktiven Aufgaben mit Tipps und Sternen. Mit richtigen Antworten laden sie Energie für sechs Lernspiele auf: Kubo-Flug, Formen-Fänger, Winkel-Jagd, Heft-Verteidigung, Sortier-Rennen und Kubos Stadt.">
 <style>
 :root{--or:#ff7a2f;--pu:#5b3fa6;--bg:#fff7ec;--ink:#22223b;--ok:#1f9d55;--bad:#d64545;--soft:#efe9fb}
 *{box-sizing:border-box}
@@ -75,6 +75,68 @@ table.plan button{width:56px;height:56px;font:inherit;font-size:26px;font-weight
 footer{max-width:1000px;margin:0 auto;padding:0 14px 30px;color:#777;font-size:14px}
 footer button{font:inherit;font-size:14px;background:none;border:0;color:var(--pu);text-decoration:underline;cursor:pointer}
 .kubo{flex:0 0 auto}
+.stack>*+*{margin-top:14px}
+.stack-s>*+*{margin-top:8px}
+.row-between{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.spiele-kachel{display:flex;gap:16px;align-items:center;width:100%;margin-top:16px;text-align:left;border:3px solid var(--or)}
+.spiele-kachel .ic{flex:0 0 auto;display:flex;align-items:center;justify-content:center}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:inherit;font-size:14px;font-weight:700;border:2px solid #cfc6ea;background:#fff;color:#888;border-radius:99px;padding:5px 12px;cursor:pointer}
+.chip.on{border-color:var(--pu);background:var(--soft);color:var(--pu)}
+.hello.hopp .kubo{animation:hopp .6s ease}
+@keyframes hopp{0%,100%{transform:none}40%{transform:translateY(-10px) rotate(-6deg)}}
+.energie{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#fff;border-radius:14px;padding:10px 14px;box-shadow:0 3px 0 rgba(0,0,0,.07)}
+.energie-label{font-weight:800;color:var(--pu)}
+.energie-zellen{display:flex;gap:6px}
+.energie-zellen span{width:34px;height:18px;border-radius:6px;border:2px solid var(--or);background:#fff}
+.energie-zellen span.voll{background:linear-gradient(#ffc15e,var(--or))}
+.aufgabe.gesperrt{pointer-events:none}
+.spiel-wahl-raster{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.spiel-wahl{font:inherit;text-align:left;display:flex;flex-direction:column;gap:4px;background:#fff;border:3px solid transparent;border-radius:18px;padding:14px 16px;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.08);color:var(--ink)}
+.spiel-wahl:hover{border-color:#cfc6ea}
+.spiel-wahl.zuletzt{border-color:var(--or)}
+.spiel-wahl-icon{font-size:38px;line-height:1}
+.spiel-wahl-name{font-size:19px;font-weight:800;color:var(--pu)}
+.spiel-wahl-art{font-size:13px;font-weight:700;color:var(--or);text-transform:uppercase;letter-spacing:.03em}
+.spiel-wahl-text{font-size:15px}
+.spiel-wahl-info{font-size:13px;color:#777;margin-top:auto}
+.spiel-buehne{display:flex;justify-content:center}
+.spiel-canvas{display:block;width:100%;max-width:600px;border-radius:16px;box-shadow:0 4px 0 rgba(0,0,0,.1);touch-action:none;user-select:none;-webkit-user-select:none;outline:none}
+.spiel-buehne.turm .spiel-canvas{max-width:100%}
+.spiel-hilfe{text-align:center}
+.resultat{text-align:center}
+.note-gross{font-size:44px;font-weight:900;color:var(--pu);margin:6px 0}
+.vorrat{display:flex;gap:16px;flex-wrap:wrap;font-size:19px;background:#fff;border-radius:14px;padding:10px 14px}
+.stadt-karte{padding:10px}
+.stadt-raster{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;background:#e3f2d9;border-radius:12px;padding:6px}
+.stadt-feld{aspect-ratio:1;font-size:clamp(20px,5vw,34px);border:2px dashed #b7d6a6;background:#eef8e7;border-radius:10px;cursor:pointer;padding:0}
+.stadt-feld.bebaut{border-style:solid;background:#fff}
+.stadt-shop{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px}
+.stadt-gebaeude{font:inherit;font-size:14px;display:flex;flex-direction:column;align-items:center;gap:2px;background:#fff;border:2px solid #cfc6ea;border-radius:12px;padding:8px 6px;cursor:pointer;color:var(--ink)}
+.stadt-gebaeude.aktiv{border-color:var(--or);background:#fff0e5}
+.stadt-gebaeude:disabled{opacity:.45;cursor:not-allowed}
+.stadt-icon{font-size:28px}
+.stadt-preis{font-size:12px;color:#666}
+.turm-text{font-size:12px;color:#666;text-align:center}
+.turm-info .btns{justify-content:flex-start}
+.sort-buehne{background:#fff;border-radius:18px;padding:12px;box-shadow:0 4px 0 rgba(0,0,0,.08)}
+.sort-kopf{display:flex;justify-content:space-between;font-weight:800;gap:8px;flex-wrap:wrap}
+.sort-leben{color:var(--bad)}
+.sort-arena{position:relative;height:min(46vh,340px);background:repeating-linear-gradient(#fffdf6 0 23px,#dce6f6 23px 24px);border-radius:12px;margin:10px 0;overflow:hidden}
+.sort-karte{position:absolute;left:50%;top:10px;transform:translate(-50%,var(--py,0px));background:#fff;border:3px solid var(--pu);border-radius:14px;padding:10px 18px;font-size:22px;font-weight:800;text-align:center;max-width:90%;box-shadow:0 4px 0 rgba(0,0,0,.1)}
+.sort-karte.start{font-size:46px;border-color:var(--or)}
+.sort-karte.ok{border-color:var(--ok);background:#e3f6ea}
+.sort-karte.nok{border-color:var(--bad);background:#fde5e5}
+.sort-hinweis{position:absolute;left:8px;right:8px;bottom:8px;text-align:center;font-weight:700;color:var(--pu)}
+.sort-kisten{display:grid;gap:8px}
+.sort-kiste{font:inherit;display:flex;flex-direction:column;align-items:center;gap:2px;border:3px solid #cfc6ea;background:var(--soft);border-radius:14px;padding:12px 4px;cursor:pointer;font-weight:800;color:var(--ink)}
+.sort-kiste.richtig{border-color:var(--ok);background:#e3f6ea}
+.sort-kiste.falsch{border-color:var(--bad);background:#fde5e5}
+.sort-nr{font-size:12px;color:#888}
+.sort-name{font-size:clamp(13px,3.4vw,17px);text-align:center}
+.sort-fehler{padding-left:20px}
+.sort-fehler li{margin:4px 0}
+.sort-richtig{color:var(--ok)}
 @media (max-width:600px){.helpbody{padding-left:0}.brand b{font-size:22px}}
 </style>
 </head>
@@ -560,13 +622,13 @@ const ICON={
  ansicht:'<svg viewBox="0 0 40 40" width="40"><rect x="4" y="18" width="10" height="18" fill="#8fbaff" stroke="#22223b" stroke-width="2.5"/><rect x="14" y="8" width="10" height="28" fill="#8fbaff" stroke="#22223b" stroke-width="2.5"/><rect x="24" y="26" width="10" height="10" fill="#8fbaff" stroke="#22223b" stroke-width="2.5"/></svg>',
  sym:'<svg viewBox="0 0 40 40" width="40"><path d="M20 6 C30 10 34 20 20 34 C6 20 10 10 20 6Z" fill="#6c8fe0" stroke="#22223b" stroke-width="2.5"/><path d="M20 2 V38" stroke="#d64545" stroke-width="2.5" stroke-dasharray="4 3"/></svg>'};
 const TOPICS=[
- {id:'koord',name:'Raster und Koordinaten',col:'#e8f0ff',desc:'Punkte ablesen und einzeichnen, Wege, Fläche und Umfang',tasks:[{name:'Ablesen',make:tKoordLesen},{name:'Einzeichnen',make:tKoordSetzen},{name:'Wege',make:tKoordWeg},{name:'Fläche & Umfang',make:tFlaeche}]},
- {id:'linien',name:'Linien',col:'#e6f6ec',desc:'Parallel, senkrecht, Kreis',tasks:[{name:'Parallel/senkrecht',make:tLage},{name:'Senkrechte',make:tSenkrecht},{name:'Kreis',make:tKreis}]},
- {id:'formen',name:'Formen',col:'#fff4d6',desc:'Vielecke, Winkel messen, Winkelsumme',tasks:[{name:'Zwölfeck',make:tZwoelfeck},{name:'Winkelarten',make:tWinkelArt},{name:'Winkel messen',make:tWinkelMessen},{name:'Winkelsumme',make:tWinkelsumme}]},
- {id:'konstr',name:'Grundkonstruktionen',col:'#efe9fb',desc:'Mittelsenkrechte und Umkreis',tasks:[{name:'Mittelsenkrechte',make:tMittelsenkrechte},{name:'Umkreis',make:tUmkreis}]},
- {id:'koerper',name:'Körper',col:'#ffe9e3',desc:'Würfelnetze, Würfel kippen und drehen',tasks:[{name:'Würfelnetz?',make:tNetz},{name:'Gegenüber',make:tGegenueber},{name:'Kippen & Drehen',make:tKippen}]},
- {id:'ansicht',name:'Ansichten und Pläne',col:'#e3f3ff',desc:'Baupläne und Ansichten von Würfelgebäuden',tasks:[{name:'Bauplan',make:tBauplan},{name:'Ansichten',make:tAnsicht},{name:'Plan → Bild',make:tPlanBild}]},
- {id:'sym',name:'Symmetrie',col:'#fde8f1',desc:'Spiegeln, Drehen, Symmetrie erkennen',tasks:[{name:'Spiegeln',make:tSpiegeln},{name:'Drehen',make:tDrehen},{name:'Erkennen',make:tSymErkennen}]}];
+ {id:'koord',name:'Raster und Koordinaten',col:'#e8f0ff',desc:'Punkte ablesen und einzeichnen, Wege, Fläche und Umfang',tasks:[{name:'Ablesen',make:tKoordLesen,schwere:1},{name:'Einzeichnen',make:tKoordSetzen,schwere:1},{name:'Wege',make:tKoordWeg,schwere:2},{name:'Fläche & Umfang',make:tFlaeche,schwere:2}]},
+ {id:'linien',name:'Linien',col:'#e6f6ec',desc:'Parallel, senkrecht, Kreis',tasks:[{name:'Parallel/senkrecht',make:tLage,schwere:1},{name:'Senkrechte',make:tSenkrecht,schwere:1},{name:'Kreis',make:tKreis,schwere:1}]},
+ {id:'formen',name:'Formen',col:'#fff4d6',desc:'Vielecke, Winkel messen, Winkelsumme',tasks:[{name:'Zwölfeck',make:tZwoelfeck,schwere:2},{name:'Winkelarten',make:tWinkelArt,schwere:1},{name:'Winkel messen',make:tWinkelMessen,schwere:2},{name:'Winkelsumme',make:tWinkelsumme,schwere:2}]},
+ {id:'konstr',name:'Grundkonstruktionen',col:'#efe9fb',desc:'Mittelsenkrechte und Umkreis',tasks:[{name:'Mittelsenkrechte',make:tMittelsenkrechte,schwere:2},{name:'Umkreis',make:tUmkreis,schwere:3}]},
+ {id:'koerper',name:'Körper',col:'#ffe9e3',desc:'Würfelnetze, Würfel kippen und drehen',tasks:[{name:'Würfelnetz?',make:tNetz,schwere:2},{name:'Gegenüber',make:tGegenueber,schwere:2},{name:'Kippen & Drehen',make:tKippen,schwere:3}]},
+ {id:'ansicht',name:'Ansichten und Pläne',col:'#e3f3ff',desc:'Baupläne und Ansichten von Würfelgebäuden',tasks:[{name:'Bauplan',make:tBauplan,schwere:2},{name:'Ansichten',make:tAnsicht,schwere:3},{name:'Plan → Bild',make:tPlanBild,schwere:2}]},
+ {id:'sym',name:'Symmetrie',col:'#fde8f1',desc:'Spiegeln, Drehen, Symmetrie erkennen',tasks:[{name:'Spiegeln',make:tSpiegeln,schwere:2},{name:'Drehen',make:tDrehen,schwere:3},{name:'Erkennen',make:tSymErkennen,schwere:3}]}];
 
 /* ================= Fortschritt ================= */
 const STORE='geokubo-v1';
@@ -582,7 +644,9 @@ function renderHome(){st.topic=null;const app=$('#app');app.innerHTML='';
   app.append(H('div',{class:'hello'},H('span',{html:kubo(80,'happy')}),H('div',{class:'bubble'},H('b',{},'Hallo, ich bin Kubo! '),'Ich helfe dir beim Geometrie-Üben. Wähle ein Thema. Bei jeder Aufgabe erkläre ich dir zuerst, wie es geht. Wenn du nicht weiterkommst, drücke auf ',H('b',{},'Tipp'),'.')));
   const grid=H('div',{class:'grid'});
   TOPICS.forEach((t,i)=>grid.append(H('button',{class:'topic',onclick:()=>openTopic(t)},H('div',{class:'ic',style:`background:${t.col}`,html:ICON[t.id]}),H('h2',{},`${i+1}. ${t.name}`),H('p',{},t.desc),starsEl(t.id))));
-  app.append(grid);window.scrollTo(0,0);}
+  app.append(grid);
+  app.append(H('button',{class:'topic spiele-kachel',type:'button',onclick:()=>window.GeoSpiele&&window.GeoSpiele.start()},H('div',{class:'ic',style:'background:#fff0e5;font-size:46px'},'🎮'),H('div',{},H('h2',{},'Lernen & Spielen'),H('p',{},'Fragen aus allen Themen beantworten, Energie sammeln und damit spielen: Kubo-Flug, Formen-Fänger, Winkel-Jagd, Heft-Verteidigung, Sortier-Rennen und Kubos Stadt.'))));
+  window.scrollTo(0,0);}
 function openTopic(t){st.topic=t;st.type=0;newTask();}
 function newTask(){st.task=st.topic.tasks[st.type].make();st.wrong=0;st.solved=false;st.sol=false;renderTopic();}
 let helpOpen=true;
@@ -607,5 +671,6 @@ $('#home').addEventListener('click',renderHome);
 {let armed=false;const rb=$('#reset');rb.addEventListener('click',()=>{if(!armed){armed=true;rb.textContent='Sicher? Nochmals klicken zum Löschen';setTimeout(()=>{armed=false;rb.textContent='Fortschritt löschen';},4000);return;}armed=false;rb.textContent='Fortschritt löschen';prog={};saveProg();renderHome();});}
 renderHome();
 </script>
+<script src="spiele.js"></script>
 </body>
 </html>
