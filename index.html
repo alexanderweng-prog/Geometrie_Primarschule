@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GeoKubo – Geometrie entdecken</title>
+<meta name="claude:search" content="Selbsterklärende Lern-App für Geometrie in der Primarschule mit dem Würfel-Maskottchen Kubo. Kinder üben Koordinaten, Linien, Winkel, Mittelsenkrechte, Würfelnetze, Baupläne und Symmetrie in zufällig erzeugten, interaktiven Aufgaben mit Tipps und Sternen.">
 <style>
 :root{--or:#ff7a2f;--pu:#5b3fa6;--bg:#fff7ec;--ink:#22223b;--ok:#1f9d55;--bad:#d64545;--soft:#efe9fb}
 *{box-sizing:border-box}
@@ -603,7 +604,7 @@ function showSolution(){st.task.solve();st.sol=true;st.solved=true;feedback('inf
 
 $('#logo').innerHTML=kubo(48,'happy');
 $('#home').addEventListener('click',renderHome);
-$('#reset').addEventListener('click',()=>{if(confirm('Wirklich den ganzen Fortschritt löschen?')){prog={};saveProg();renderHome();}});
+{let armed=false;const rb=$('#reset');rb.addEventListener('click',()=>{if(!armed){armed=true;rb.textContent='Sicher? Nochmals klicken zum Löschen';setTimeout(()=>{armed=false;rb.textContent='Fortschritt löschen';},4000);return;}armed=false;rb.textContent='Fortschritt löschen';prog={};saveProg();renderHome();});}
 renderHome();
 </script>
 </body>
