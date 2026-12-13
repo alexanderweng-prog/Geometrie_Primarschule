@@ -354,13 +354,13 @@ function tMittelsenkrechte(){
   let A,B;do{A=[ri(70,170),ri(90,230)];B=[ri(270,370),ri(90,230)];}while(dist(A,B)<160);
   const svg=S('svg',{viewBox:'0 0 440 320',class:'board'});const base=S('g',{},svg);const live=S('g',{},svg);const found=S('g',{},svg);
   S('line',{x1:A[0],y1:A[1],x2:B[0],y2:B[1],stroke:'#22223b','stroke-width':3},base);dot(base,A[0],A[1],'A','#22223b',5);dot(base,B[0],B[1],'B','#22223b',5);
-  const good=[];const info=H('div',{class:'cap'},'Gefunden: 0 von 3 Punkten');
+  const TOL=10;const good=[];const info=H('div',{class:'cap'},'Gefunden: 0 von 3 Punkten');
   const M=[(A[0]+B[0])/2,(A[1]+B[1])/2],nv=norm([-(B[1]-A[1]),B[0]-A[0]]);
   function showLine(){S('line',{x1:M[0]-nv[0]*400,y1:M[1]-nv[1]*400,x2:M[0]+nv[0]*400,y2:M[1]+nv[1]*400,stroke:'#1f9d55','stroke-width':3,'stroke-dasharray':'8 6'},base);rightMark(base,M,Math.atan2(B[1]-A[1],B[0]-A[0])*180/Math.PI,14);}
-  function draw(P){live.innerHTML='';const da=dist(P,A),db=dist(P,B);const eq=Math.abs(da-db)<=4;const col=eq?'#1f9d55':'#d64545';
-    for(const [Q,d] of [[A,da],[B,db]]){S('line',{x1:P[0],y1:P[1],x2:Q[0],y2:Q[1],stroke:col,'stroke-width':2,'stroke-dasharray':'5 4'},live);T(live,(P[0]+Q[0])/2+6,(P[1]+Q[1])/2-6,(d/PXCM).toFixed(1)+' cm',{'font-size':14,'font-weight':700,fill:col});}
+  function draw(P){live.innerHTML='';const da=dist(P,A),db=dist(P,B);const eq=Math.abs(da-db)<=TOL;const col=eq?'#1f9d55':'#d64545';
+    for(const [Q,d] of [[A,da],[B,db]]){S('line',{x1:P[0],y1:P[1],x2:Q[0],y2:Q[1],stroke:col,'stroke-width':2,'stroke-dasharray':'5 4'},live);T(live,(P[0]+Q[0])/2+6,(P[1]+Q[1])/2-6,((eq?(da+db)/2:d)/PXCM).toFixed(1)+' cm',{'font-size':14,'font-weight':700,fill:col});}
     dot(live,P[0],P[1],'P',col,7);}
-  dragPoint(svg,draw,P=>{if(Math.abs(dist(P,A)-dist(P,B))<=4&&good.length<3&&good.every(g=>dist(g,P)>25)){good.push(P);dot(found,P[0],P[1],'','#1f9d55',7);info.textContent=`Gefunden: ${good.length} von 3 Punkten`;if(good.length===3){live.innerHTML='';showLine();info.textContent='Alle drei Punkte liegen auf einer Geraden – der Mittelsenkrechten!';}}});
+  dragPoint(svg,draw,P0=>{const t=(P0[0]-M[0])*nv[0]+(P0[1]-M[1])*nv[1];const P=[M[0]+nv[0]*t,M[1]+nv[1]*t];if(Math.abs(dist(P0,A)-dist(P0,B))<=TOL&&good.length<3&&good.every(g=>dist(g,P)>25)){good.push(P);dot(found,P[0],P[1],'','#1f9d55',7);info.textContent=`Gefunden: ${good.length} von 3 Punkten`;if(good.length===3){live.innerHTML='';showLine();info.textContent='Alle drei Punkte liegen auf einer Geraden – der Mittelsenkrechten!';}}});
   return {title:'Mittelsenkrechte',help:'Die <b>Mittelsenkrechte</b> einer Strecke AB ist die Gerade, auf der alle Punkte liegen, die von A und von B <b>gleich weit</b> entfernt sind.<br>Sie geht durch die <b>Mitte</b> von AB und steht <b>senkrecht</b> darauf.<br><b>So geht\'s hier:</b> Ziehe den Punkt P mit dem Finger. Sind beide Abstände gleich, werden die Linien <span style="color:#1f9d55"><b>grün</b></span>. Lass dann los.<br><b>Mit Zirkel:</b> Zeichne um A und um B je einen Kreisbogen mit gleichem Radius (grösser als die halbe Strecke). Verbinde die zwei Schnittpunkte.',
     q:'Finde 3 verschiedene Punkte, die von A und B gleich weit entfernt sind.',el:H('div',{},svg,info),
     check(){if(good.length>=3)return{ok:true,msg:'Alle Punkte mit gleichem Abstand zu A und B liegen auf der Mittelsenkrechten.'};return{empty:true,msg:`Du hast erst ${good.length} Punkt(e). Ziehe P, bis die Linien grün sind, und lass dann los.`};},
