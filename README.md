@@ -6,7 +6,7 @@ Themen: Raster und Koordinaten · Linien · Formen · Grundkonstruktionen · Kö
 
 - 22 Aufgabentypen, alle zufällig erzeugt
 - Maskottchen Kubo erklärt jede Aufgabe, Tipps nach Fehlern, Lösung nach 2 Fehlversuchen
-- Sterne pro Thema (Fortschritt nur lokal im Browser gespeichert)
+- Ein Stern pro Unterkapitel: er leuchtet nach 5 richtig gelösten Aufgaben dieses Unterkapitels (ohne «Lösung zeigen»). Fortschritt nur lokal im Browser gespeichert
 
 ## Lernen & Spielen (`spiele.js`)
 
