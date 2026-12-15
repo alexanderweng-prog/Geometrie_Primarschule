@@ -634,8 +634,14 @@ const TOPICS=[
 const STORE='geokubo-v1';
 let prog={};try{prog=JSON.parse(localStorage.getItem(STORE)||'{}');}catch(e){prog={};}
 function saveProg(){try{localStorage.setItem(STORE,JSON.stringify(prog));}catch(e){}}
-function nStars(id){const n=prog[id]||0;return n>=15?3:n>=8?2:n>=3?1:0;}
-function starsEl(id){const s=nStars(id);const e=H('div',{class:'stars',title:`${prog[id]||0} Aufgaben richtig gelöst`});for(let i=0;i<3;i++)e.append(H('span',{class:i<s?'':'off'},'★'));return e;}
+const ZIEL=5;/* so viele richtige Aufgaben braucht ein Unterkapitel für seinen Stern */
+const pkey=(tid,name)=>tid+':'+name;
+function subCount(tid,name){return prog[pkey(tid,name)]||0;}
+function addProg(tid,name){const k=pkey(tid,name);prog[k]=(prog[k]||0)+1;saveProg();}
+function starsEl(id){const t=TOPICS.find(x=>x.id===id);const done=t.tasks.filter(g=>subCount(id,g.name)>=ZIEL).length;
+  const e=H('div',{class:'stars',title:t.tasks.map(g=>`${g.name}: ${Math.min(ZIEL,subCount(id,g.name))}/${ZIEL}`).join(' · '),'aria-label':`${done} von ${t.tasks.length} Sternen`});
+  t.tasks.forEach(g=>e.append(H('span',{class:subCount(id,g.name)>=ZIEL?'':'off'},'★')));return e;}
+function tabLabel(t,g){const n=subCount(t.id,g.name);return n>=ZIEL?`${g.name} ★`:`${g.name} ${n}/${ZIEL}`;}
 
 /* ================= Ablauf ================= */
 const st={topic:null,type:0,task:null,wrong:0,solved:false,sol:false};
@@ -652,7 +658,7 @@ function newTask(){st.task=st.topic.tasks[st.type].make();st.wrong=0;st.solved=f
 let helpOpen=true;
 function renderTopic(){const t=st.topic,k=st.task,app=$('#app');app.innerHTML='';
   app.append(H('div',{class:'thead'},H('button',{class:'btn',onclick:renderHome},'← Alle Themen'),H('h1',{},t.name),starsEl(t.id)));
-  app.append(H('div',{class:'tabs'},...t.tasks.map((g,i)=>H('button',{class:'tab'+(i===st.type?' on':''),onclick:()=>{st.type=i;newTask();}},g.name))));
+  app.append(H('div',{class:'tabs'},...t.tasks.map((g,i)=>H('button',{class:'tab'+(i===st.type?' on':''),onclick:()=>{st.type=i;newTask();}},tabLabel(t,g)))));
   const det=H('details',{class:'help'},H('summary',{},H('span',{html:kubo(56,'think')}),'Kubo erklärt: '+k.title,H('span',{class:'tg'},'ein-/ausblenden')),H('div',{class:'helpbody',html:k.help}));
   if(helpOpen)det.open=true;det.addEventListener('toggle',()=>{helpOpen=det.open;});app.append(det);
   const fb=H('div',{class:'fb',id:'fb'});
@@ -661,7 +667,7 @@ function renderTopic(){const t=st.topic,k=st.task,app=$('#app');app.innerHTML=''
 function feedback(kind,mood,html){const fb=$('#fb');fb.className='fb show '+kind;fb.innerHTML='';fb.append(H('span',{html:kubo(52,mood)}),H('div',{html}));}
 function doCheck(){const k=st.task;if(st.solved){feedback('info','happy','Diese Aufgabe ist schon fertig. Drücke auf <b>Neue Aufgabe</b>.');return;}
   const r=k.check();if(r.empty){feedback('info','think',r.msg);return;}
-  if(r.ok){st.solved=true;if(!st.sol){prog[st.topic.id]=(prog[st.topic.id]||0)+1;saveProg();}feedback('ok','wow',`<b>${pick(PRAISE)}</b> ${r.msg||''}`);$('#bnext').classList.add('pulse');const s=$('.thead .stars');if(s)s.replaceWith(starsEl(st.topic.id));}
+  if(r.ok){st.solved=true;if(!st.sol){const g=st.topic.tasks[st.type];addProg(st.topic.id,g.name);const tb=document.querySelectorAll('.tabs .tab')[st.type];if(tb)tb.textContent=tabLabel(st.topic,g);}feedback('ok','wow',`<b>${pick(PRAISE)}</b> ${r.msg||''}`);$('#bnext').classList.add('pulse');const s=$('.thead .stars');if(s)s.replaceWith(starsEl(st.topic.id));}
   else{st.wrong++;let html=`<b>Leider nicht.</b> ${r.msg||''}`;if(st.wrong>=1)html+=`<br>💡 ${k.hint}`;if(st.wrong>=2){$('#bsol').style.display='';html+='<br>Du kannst es nochmals versuchen oder dir die Lösung zeigen lassen.';}feedback('bad','sad',html);}}
 function showHint(){feedback('info','think','💡 '+st.task.hint);}
 function showSolution(){st.task.solve();st.sol=true;st.solved=true;feedback('info','happy','So wäre es richtig. Schau es dir genau an und versuche dann eine <b>neue Aufgabe</b>.');$('#bnext').classList.add('pulse');}

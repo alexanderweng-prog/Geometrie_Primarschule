@@ -1082,7 +1082,7 @@
         let lohn = null;
         if (r.ok) {
           sitzung.richtig++; sitzung.energie++;
-          prog[t.id] = (prog[t.id] || 0) + 1; saveProg();
+          addProg(t.id, g.name);
           if (istStadt) { lohn = lohnFuer(stadtStand(), g.schwere || 1); for (const [k, n] of Object.entries(lohn)) vorratAendern(stadtStand(), k, n); sitzung.punkte += lohn.gold; sichern(); }
           if (istTurm) td.muenzen += MUENZEN_PRO_ANTWORT;
         } else task.solve();
